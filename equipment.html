@@ -92,6 +92,15 @@
   /* ===== 전체 페이지 모드 (GitHub 주소로 열었을 때) =====
      칸 높이 제한이 없으므로 페이지로 나누지 않음. 휴대폰: 사진 2열, 누르면 설명이 펼쳐짐 */
   .more { display: none; }
+  /* 숨은 21번째 장비 */
+  .solo .section-header h2 { width: fit-content; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .photo svg { width: 78%; height: 78%; display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .egg { animation: pop .6s cubic-bezier(.2,1.5,.4,1); }
+    @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+    .egg .steam { animation: steam 2.4s ease-in-out infinite; }
+    @keyframes steam { 0%, 100% { opacity: .25; transform: translateY(4px); } 50% { opacity: 1; transform: translateY(-3px); } }
+  }
   html.solo { overflow: visible; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .solo body { background: #fff; }
   .solo .wrap { padding-top: 40px; padding-bottom: 72px; }
@@ -312,6 +321,41 @@ document.addEventListener("DOMContentLoaded", function () {
   const used = CATS.filter(c => EQUIPMENT.some(e => e.cat === c));
   filters.innerHTML = ["All", ...used].map((c, i) =>
     `<button type="button" data-cat="${esc(c)}" class="${i === 0 ? "on" : ""}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("");
+
+  /* ===== 숨은 21번째 장비 =====
+     제목 "EQUIPMENT in CIEL"을 연달아 5번 누르면 목록 끝에 나타나고, 다시 5번 누르면 사라짐.
+     (누르는 간격이 1.5초를 넘으면 처음부터 다시 셈) 문구는 여기서 고치면 됨. 없애려면 이 블록을 지우면 됨 */
+  if (document.documentElement.classList.contains("solo")) {
+    const TAPS = 5, GAP = 1500, h2 = document.querySelector(".section-header h2");
+    let count = 0, lastTap = 0, egg = null;
+    h2.addEventListener("click", () => {
+      const now = Date.now(); count = now - lastTap < GAP ? count + 1 : 1; lastTap = now;
+      if (count < TAPS) return;
+      count = 0;
+      if (egg) { items.splice(items.indexOf(egg), 1); egg.remove(); egg = null; return; }
+      filters.querySelector("button").click();                                  // 분야를 All로
+      egg = document.createElement("div"); egg.className = "item egg"; egg.dataset.cat = "";
+      egg.innerHTML = `
+        <div class="photo"><svg viewBox="0 0 200 200" role="img" aria-label="A cup of coffee with a low battery sign">
+          <g class="steam" fill="none" stroke="#a9b4c0" stroke-width="6" stroke-linecap="round"><path d="M72 58c-9-11 9-17 0-30"/><path d="M98 58c-9-11 9-17 0-30"/><path d="M124 58c-9-11 9-17 0-30"/></g>
+          <path d="M142 88h14a22 22 0 0 1 0 50h-18" fill="none" stroke="#1d1d1f" stroke-width="8"/>
+          <path d="M48 74h100v64a30 30 0 0 1-30 30H78a30 30 0 0 1-30-30Z" fill="#fff" stroke="#1d1d1f" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M51 77h94v12H51Z" fill="#6f4a32"/>
+          <rect x="70" y="108" width="50" height="28" rx="6" fill="none" stroke="#1d1d1f" stroke-width="5"/><path d="M127 116v12" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><rect x="76" y="114" width="9" height="16" rx="2" fill="#d93025"/>
+          <path d="M34 182h128" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/></svg></div>
+        <div class="card">
+          <div class="tag">Human Resources</div>
+          <div class="ttl">Graduate <br>Student</div>
+          <p class="dsc">Runs 24/7 on caffeine and converts coffee into data with 99.9% coulombic efficiency. Rest steps are rarely observed. Also designed and built this website.</p>
+          <div class="mdl">Kim Dohun</div>
+        </div>
+        <button type="button" class="more" aria-expanded="false" aria-label="Graduate Student: details"></button>`;
+      egg.style.order = items.length;
+      grid.append(egg); items.push(egg);
+      if (innerWidth < NARROW) toggle(egg, true);                               // 휴대폰은 설명까지 펼쳐서
+      egg.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
 
   /* ===== 필터 + 화면 맞춤 ===== */
   const PC = 1154, NARROW = 820;   // PC 임베드 폭 / 이보다 좁으면 페이지로 나눔

@@ -515,9 +515,9 @@ const PAPERS = [
 ];
 
 const BOOKS = [
-  { title: "Organic materials for energy storage in lithium batteries", authors: "Sungho Kong, Wontae Lee*, Won-Sub Yoon*", series: "Advances in Chemistry Research, Volume 81", year: 2023, publisher: "Nova Science Publishers, Inc.", img: "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcjHryQxu0ldVOhMVH7NLegYKTvK1JYhGi9pNRw4PoS2ZBjh2srd-LG1za4co_PwpUClVv_yVYsKsutVO_1db4Kno00MLhr2ulhdQcIOTnmBA6jT0s2ot_p_L2uPD5n7ayx3VdtVmMNILpKVqorqhbeSmutzhKT95x48NjKxKTHIThy-7PqWm_wv5kRfup8r9MqLxLvyo5aQXjuNQ9ttGcyzS6_Z_Nd2pK1NnvNobM" },
-  { title: "Redox reactions for anomalous capacity in energy storage materials", authors: "Wontae Lee, Won-Sub Yoon*", series: "Advances in Energy Research, Volume 37", year: 2022, publisher: "Nova Science Publishers, Inc.", img: "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQdp-aQTRA0rRuH8YJbuMbUh_bb4NL3TXjq_rBBavLckp2TdI2DhG1k_iKNetZNyrC_llwd9s6Vfr_wg_rZv5NKfNP4ziizjPCVb4wiftS6cH3dD9sxm5FT_NVrRWeyMrm-qMxHPks5aw-fa01NrWg9b86HTmm5CKGS3kfW_8Phnrgb0EZ0wv1tBCdut8WMnVsz1Myn6hHlBiRk1iaK64Oukyr45vjHYfngEvPk7TqI" },
-  { title: "Application of synchrotron X-ray techniques to the analysis of energy storage materials", authors: "Wontae Lee, Won-Sub Yoon*", series: "Advances in Energy Research, Volume 36", year: 2022, publisher: "Nova Science Publishers, Inc.", img: "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQeHJMeKhzgsC6vFxA-LBvPUlOj3jK9E6atItLlMizv3gvb5AUSkrOdjoPvPuy8PCcA29XWz3BR-wmwkiBDEU_XaD1XlJCgy0zc9Eq5tbi1--QTkdgLKp2WbskG3f3hOHn4rzlzjYl-dc6kBYReYJy4n2LLUhs4yffzU4r1Su7jRUNPjOkJypJL7XZ6AfUb-FTXMXFx_sMiMA4bd233j9U-HEB1ABFp8AGI1B8Bt33g" }
+  { title: "Organic materials for energy storage in lithium batteries", authors: "Sungho Kong, Wontae Lee*, Won-Sub Yoon*", series: "Advances in Chemistry Research, Volume 81", year: 2023, publisher: "Nova Science Publishers, Inc.", img: "covers/book_2023_adv_chem_research_81.webp" },
+  { title: "Redox reactions for anomalous capacity in energy storage materials", authors: "Wontae Lee, Won-Sub Yoon*", series: "Advances in Energy Research, Volume 37", year: 2022, publisher: "Nova Science Publishers, Inc.", img: "covers/book_2022_adv_energy_research_37.webp" },
+  { title: "Application of synchrotron X-ray techniques to the analysis of energy storage materials", authors: "Wontae Lee, Won-Sub Yoon*", series: "Advances in Energy Research, Volume 36", year: 2022, publisher: "Nova Science Publishers, Inc.", img: "covers/book_2022_adv_energy_research_36.webp" }
 ];
 
 const PATENTS = [
@@ -558,7 +558,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // 화학식 아래첨자: LiNi0.80Co0.15Mn0.05O2, Co(OH)2 등
 const chem = s => esc(s).replace(/\b(?:[A-Z][a-z]?[\d.]*|\([A-Z]+\)\d*){2,}/g, m => /\d/.test(m) ? m.replace(/\d+(?:\.\d+)?/g, "<sub>$&</sub>") : m);
-const src = s => (/googleusercontent/.test(s) ? s + "=w1280" : s);   // 구글 사이트 이미지는 w1280 주소만 열림
+const src = s => s;
 const link = p => "https://doi.org/" + p.doi;
 const names = p => p.authors.split(", ");
 const isLead = p => names(p).some((n, i) => n.startsWith(PI) && (i === 0 || /[†*]/.test(n)));

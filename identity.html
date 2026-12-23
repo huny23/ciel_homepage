@@ -68,6 +68,11 @@
   .en .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin-top: clamp(40px, 5vw, 72px); }
   .en .cols p { font-size: 16px; line-height: 1.75; }
   .en strong { color: #fff; }
+  .contact { display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; min-height: 54px; margin: clamp(44px, 5vw, 72px) auto 0; padding: 0 34px; border-radius: 99px; background: #a9e0f5; color: var(--deep); font-size: 18px; font-weight: 700; text-decoration: none; transition: background .2s; }
+  .contact:hover { background: #fff; }
+  .contact svg { transition: transform .2s; }
+  .contact:hover svg { transform: translate(2px, -2px); }
+  .contact:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   .en .ciel { color: #a9e0f5; font-weight: 700; letter-spacing: .02em; }
 
   @media (max-width: 820px) {
@@ -85,6 +90,8 @@
     .final img { margin-bottom: 12px; }
     .rail { display: none; }
     .en .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .en { padding-bottom: 170px; }   /* Safari 하단 막대에 버튼이 가려지지 않게 */
+    .contact { min-height: 50px; font-size: 16px; }
   }
   @media (max-height: 640px) { body { font-size: 15px; line-height: 1.6; } .hint { display: none; } }
   @media (prefers-reduced-motion: reduce) { .hint::after { animation: none; } }
@@ -183,6 +190,8 @@
     <p>Based on this fundamental understanding, <b class="ciel">CIEL</b> pursues <strong>Mechanism-driven design</strong>, where clarified mechanisms are translated into rational and predictive material design principles. To achieve this, we integrate crystal and electronic structure analysis, electrochemical characterization, and computational approaches, establishing a tightly connected framework between experiments and theory across multiple length scales.</p>
     <p>For students who aspire to ask fundamental questions, design materials logically, and create future battery technologies that improve everyday life, <b class="ciel">CIEL</b> offers an open and challenging research environment where such ambitions can fully flourish.</p>
   </div>
+  <!-- Google Sites 삽입 창은 현재 탭 이동을 막으므로 새 탭으로 엶 -->
+  <a class="contact" href="https://www.ciel.re.kr/contact" target="_blank" rel="noopener" aria-label="Contact us (opens in a new tab)">Contact us <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
 </div></section>
 
 <script>
