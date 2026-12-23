@@ -81,8 +81,18 @@
   .cell svg text { font-family: "PT Sans", Arial, sans-serif; font-weight: 700; text-anchor: middle; }
   .cell .t2 { font-size: 19px; }
   /* 조작 바: 둥근 회색 바 + 파란 알약 손잡이 */
-  .cell .ctl { width: min(100%, 360px); margin-top: 14px; text-align: center; }
+  .cell .ctl { position: relative; width: min(100%, 360px); margin-top: 14px; text-align: center; }
   .cell .hint { display: block; margin-bottom: 4px; position: relative; top: 6px; font-size: 12.5px; line-height: 17px; color: #8e8e93; }
+  .cell .hint.go { color: #0066cc; font-weight: 700; }
+  .cell .hint.back { color: #8a6100; font-weight: 700; }
+  /* 양 끝 표시: PC는 바 양옆, 좁은 화면은 바 아래 */
+  .cell .ends span { position: absolute; bottom: 12px; display: flex; align-items: center; gap: 7px; font-size: 13.5px; line-height: 20px; font-weight: 700; color: #424245; white-space: nowrap; }
+  .cell .ends span:first-child { right: calc(100% + 16px); }
+  .cell .ends span:last-child { left: calc(100% + 16px); }
+  .cell .ends svg { width: 24px; height: 13px; fill: none; stroke: #6e6e73; stroke-width: 1.6; }
+  .cell .ends .lv { stroke: #0066cc; stroke-width: 2.6; } .cell .ends span:first-child .lv { stroke: #c0392b; }
+  .cell svg .pos { text-anchor: start; }
+  .cell .mv { font-weight: 400; fill: #424245; }
   /* 실제로 잡는 영역: 바보다 넓고, 한 번 잡으면 놓을 때까지 손가락·마우스를 따라감 */
   .cell .grab { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   .cell .grab::before { content: ""; position: absolute; inset: -8px -14px; }
@@ -200,6 +210,8 @@
     .stage.live .zoomer { display: none; }
     .cell .t2 { font-size: 22px; }
     .cell > svg { width: min(88%, 480px); } .cell .ctl { margin-top: 2px; width: min(88%, 320px); } .cell .hint { margin-bottom: 0; top: 4px; } 
+    .cell .ends { display: flex; justify-content: space-between; margin-top: -9px; }
+    .cell .ends span, .cell .ends span:first-child, .cell .ends span:last-child { position: static; font-size: 12.5px; line-height: 16px; gap: 5px; }
     .stage.zoomed .pane.on { display: block; overflow: auto; }
     .stage.zoomed .pane.on img { width: 250%; max-width: none; max-height: none; }
     .tabbar { justify-content: flex-start; margin-top: 10px; }
@@ -466,7 +478,7 @@
 <template id="cellVisual">
   <div class="cell">
     <svg viewBox="136 36 728 340" role="img" aria-label="Schematic battery cell. Moving the slider moves lithium ions between the positive and negative electrodes while electrons flow through the external circuit."></svg>
-    <div class="ctl"><span class="hint" aria-hidden="true">Drag to charge and discharge</span><div class="grab"><input type="range" min="0" max="100" step="0.5" value="0" aria-label="Charge level"></div></div>
+    <div class="ctl"><span class="hint" aria-hidden="true">Drag to charge</span><div class="grab"><input type="range" min="0" max="100" step="0.5" value="0" aria-label="Charge level"></div><div class="ends" aria-hidden="true"><span><svg viewBox="0 0 26 14"><rect x="1" y="1" width="21" height="12" rx="3"/><path d="M24.5 5v4"/><path class="lv" d="M5 5v4"/></svg>Discharged</span><span>Charged<svg viewBox="0 0 26 14"><rect x="1" y="1" width="21" height="12" rx="3"/><path d="M24.5 5v4"/><path class="lv" d="M5 5v4M9.3 5v4M13.7 5v4M18 5v4"/></svg></span></div></div>
   </div>
 </template>
 
@@ -559,10 +571,14 @@
     const $ = q => cell.querySelector(q), svg = $("svg"), rng = $("input");
     const MID = 224, many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
     // 양극: 층상 산화물(LiMO2, O3 적층)을 옆에서 본 모습. MO6 팔면체가 모서리를 나눠 층을 이루고 Li는 층 사이에 있음
-    const P = 32, mx = (l, j) => 216 + P * (j + (2 - l) / 3), my = l => 178 + l * 60;      // l번째 층, j번째 금속의 자리
-    const oxide = l => many(5, j => { const x = mx(l, j), y = my(l);
+    const P = 32, mx = (l, j) => 216 + P * (j + (2 - l) / 3), my = l => 238 + (l - 1) * sp;      // l번째 층, j번째 금속의 자리
+    // 층 간격: 충전하면 서서히 벌어지다가 Li가 60% 넘게 빠지면 급격히 좁아짐 (실제 변화는 몇 % 수준, 과장해서 표현)
+    const SP0 = 54, SPMAX = 66, SPMIN = 47, TURN = .6, LAST = .8, ease = t => t * t * (3 - 2 * t);
+    const spacing = x => x <= TURN ? SP0 + (SPMAX - SP0) * ease(x / TURN) : SPMAX + (SPMIN - SPMAX) * ease(Math.min(1, (x - TURN) / (LAST - TURN)));
+    let sp = SP0;
+    const oxide = l => many(5, j => { const x = mx(l, j), y = 0;
         return `<path class="oct" data-l="${l}" data-j="${j}" d="M${x - P * 2 / 3} ${y - 10}h${P}L${x + P * 2 / 3} ${y + 10}h${-P}Z" stroke="#16202c" stroke-width="1.5" stroke-linejoin="round"/><circle class="m" data-l="${l}" data-j="${j}" cx="${x}" cy="${y}" r="5"/>`; })
-      + many(6, j => `<circle cx="${mx(l, j) - P * 2 / 3}" cy="${my(l) - 10}" r="4" fill="#fff" stroke="#16202c" stroke-width="1.5"/><circle cx="${mx(l, j) - P / 3}" cy="${my(l) + 10}" r="4" fill="#fff" stroke="#16202c" stroke-width="1.5"/>`);
+      + many(6, j => `<circle cx="${mx(l, j) - P * 2 / 3}" cy="-10" r="4" fill="#fff" stroke="#16202c" stroke-width="1.5"/><circle cx="${mx(l, j) - P / 3}" cy="10" r="4" fill="#fff" stroke="#16202c" stroke-width="1.5"/>`);
     const carbon = `<polyline points="${many(15, i => `${620 + i * 13.5},${i % 2 ? 4 : -4} `)}" fill="none" stroke="#444" stroke-width="3"/>` + many(15, i => `<circle cx="${620 + i * 13.5}" cy="${i % 2 ? 4 : -4}" r="4" fill="#444"/>`);
     svg.innerHTML = `
       <path d="M161 124V78H839V124" fill="none" stroke="#16202c" stroke-width="4"/>
@@ -570,7 +586,7 @@
       <line x1="500" y1="126" x2="500" y2="322" stroke="#5f6b78" stroke-width="2.5" stroke-dasharray="9 7"/>
       <rect x="150" y="124" width="24" height="200" fill="#d9dde2" stroke="#16202c" stroke-width="3"/>
       <rect x="826" y="124" width="24" height="200" fill="#c46a50" stroke="#16202c" stroke-width="3"/>
-      <g class="ox">${many(3, oxide)}</g>
+      ${many(3, l => `<g class="ox">${oxide(l)}</g>`)}
       ${many(4, () => `<g class="gr">${carbon}</g>`)}
       <g class="li"></g>
       <g class="es"></g>
@@ -578,15 +594,15 @@
       <circle cx="500" cy="78" r="26" fill="#fff" stroke="#16202c" stroke-width="3"/>
       <g class="bulb" stroke="#16202c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path class="glass" d="M494 86C494 80 487 78 487 71A13 13 0 0 1 513 71C513 78 506 80 506 86Z"/><path d="M495 91H505M497 96H503" fill="none"/></g>
       <path class="bolt" d="M503 60L489 81H499L496 96L511 74H501Z" fill="#0066cc"/>
-      <text class="t2 pos" x="290" y="358" fill="#b3261e">Positive</text><text class="t2 neg" x="710" y="358" fill="#16202c">Negative</text>`;
+      <text class="t2 pos" x="190" y="358" fill="#b3261e">Positive<tspan class="mv"></tspan></text><text class="t2 neg" x="710" y="358" fill="#16202c">Negative</text>`;
     const NS = "http://www.w3.org/2000/svg";
     const dot = (g, r, fill, sign, ink) => { const e = document.createElementNS(NS, "g");
       e.innerHTML = `<circle r="${r}" fill="${fill}" stroke="#16202c" stroke-width="2"/><path d="${sign}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`; g.appendChild(e); return e; };
     const put = (e, x, y) => e.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     // Li+ 15개 중 3개는 항상 양극에 남음
-    const ions = [], li = $(".li"), es = $(".es"), grs = [...svg.querySelectorAll(".gr")], at0 = (c, o) => svg.querySelector(`${c}[data-l="${o.r}"][data-j="${o.j}"]`);
+    const ions = [], li = $(".li"), es = $(".es"), grs = [...svg.querySelectorAll(".gr")], oxs = [...svg.querySelectorAll(".ox")], mv = $(".mv"), hint = $(".hint"), at0 = (c, o) => svg.querySelector(`${c}[data-l="${o.r}"][data-j="${o.j}"]`);
     for (let k = 0; k < 5; k++) for (let r = 0; r < 3; r++) {
-      const o = { e: dot(li, 11, "#ffd400", "M-6 0H6M0 -6V6", "#16202c"), j: 4 - k, x: mx(r, 4 - k) + P * 2 / 3, y: my(r) - 30, n: k * 3 + r, x2: 792 - k * 44, r, stay: k === 4 };
+      const o = { e: dot(li, 11, "#ffd400", "M-6 0H6M0 -6V6", "#16202c"), j: 4 - k, x: mx(r, 4 - k) + P * 2 / 3, n: k * 3 + r, x2: 792 - k * 44, r, stay: k === 4 };
       o.s = dot(es, 10, "#226e93", "M-5 0H5", "#fff");      // 짝이 되는 전자: 저장되면 전극 층(전이금속 / 탄소층)에 자리 잡음
       o.oct = at0(".oct", o); o.m = at0(".m", o);
       ions.push(o);
@@ -608,11 +624,14 @@
       const go = ions.filter(o => !o.stay);
       go.forEach((o, n) => { const t = Math.max(0, Math.min(1, (v / 100 * (go.length + 3) - n) / 4)); o.p = t * t * (3 - 2 * t); });
       const f = go.reduce((a, o) => a + o.p, 0) / 12, gap = 42 + 14 * f;        // f: 흑연에 들어간 Li+ 비율
+      const out = f * 12 / 15; sp = spacing(out);                                // out: 양극에서 빠져나간 Li+ 비율
+      oxs.forEach((g, i) => put(g, 0, my(i)));
       grs.forEach((g, i) => put(g, 0, MID + (i - 1.5) * gap));
       ions.forEach(o => {
         trip(o, gap, o.p || 0);
-        if (o.stay) put(o.e, o.x, o.y);
-        else put(o.e, o.x + (o.x2 - o.x) * o.p, o.y + (MID + (o.r - 1) * gap - o.y) * o.p);
+        const y = my(o.r) - sp / 2;                                              // Li는 층과 층 사이 가운데
+        if (o.stay) put(o.e, o.x, y);
+        else put(o.e, o.x + (o.x2 - o.x) * o.p, y + (MID + (o.r - 1) * gap - y) * o.p);
       });
       // 전자를 내준 금속만 산화되어 빨강 → 보라
       const mix = (a, b, t) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join()})`, tint = (oct, m, t) => {
@@ -624,12 +643,16 @@
       glass.setAttribute("fill", on ? "#ffd400" : "#fff");
 
       const end = v <= 0 ? "Discharged" : v >= 100 ? "Charged" : "", up = dir > 0;
-      rng.setAttribute("aria-valuetext", Math.round(v) + "% " + (end || (up ? "charging, metal oxidized, graphite expands" : "discharging, metal reduced, graphite contracts")));
+      hint.textContent = v <= 0 ? "Drag to charge" : v >= 100 ? "Drag back to discharge" : up ? "Charging" : "Discharging";
+      hint.className = "hint" + (end ? "" : up ? " go" : " back");
+      const layers = v <= 0 ? "" : !up && v < 100 ? "layers recover" : out > TURN ? "layers collapse" : "layers expand";
+      mv.textContent = layers && " · " + layers;
+      rng.setAttribute("aria-valuetext", Math.round(v) + "% " + (end || (up ? "charging, metal oxidized, graphite expands, cathode " : "discharging, metal reduced, graphite contracts, cathode ") + (end ? "" : layers)));
     }
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    function run(to) {
+    function run(to, then) {
       stop(); const from = val, t0 = performance.now(), ms = Math.max(400, Math.abs(to - from) * 45);
-      const f = now => { const k = Math.min(1, (now - t0) / ms); draw(from + (to - from) * k); if (k < 1) raf = requestAnimationFrame(f); else { raf = 0; draw(to); } };
+      const f = now => { const k = Math.min(1, (now - t0) / ms); draw(from + (to - from) * k); if (k < 1) raf = requestAnimationFrame(f); else { raf = 0; draw(to); if (then) then(); } };
       raf = requestAnimationFrame(f);
     }
     rng.addEventListener("keydown", () => rng.classList.add("kb"));
@@ -671,8 +694,8 @@
     grab.addEventListener("dragstart", e => e.preventDefault());
     rng.addEventListener("input", () => { touched = true; stop(); draw(+rng.value); });
     draw(0);
-    // 처음 화면에 보일 때 한 번 살짝 움직여 끌 수 있다는 것을 알려줌 (동작 줄이기 설정이면 생략)
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) new IntersectionObserver((en, ob) => { if (en.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => { if (!touched) run(45); }, 600); } }, { threshold: .6 }).observe(cell);
+    // 처음 화면에 보일 때 한 번 살짝 움직여 끌 수 있다는 것을 알려줌 (갔다가 제자리로, 동작 줄이기 설정이면 생략)
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) new IntersectionObserver((en, ob) => { if (en.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => { if (!touched) run(45, () => run(0)); }, 600); } }, { threshold: .6 }).observe(cell);
   }
 
   // 가로 스와이프 줄: 카드 아래 버튼으로 한 장씩 넘기기
