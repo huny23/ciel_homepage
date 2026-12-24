@@ -212,7 +212,7 @@
    개수, 연도 막대, 키워드 숫자, 표지 모음, 인용문은 모두 자동으로 계산됩니다.
    - authors : 쉼표로 구분, † 공동 1저자, * 교신저자
    - tags    : 키워드. 아래 KEYWORDS에 먼저 이름을 넣고, 논문의 tags에도 똑같이 적으면 필터가 생김
-   - type    : Article / Review / News & Views
+   - type    : Article / Review / Perspective / News & Views
    - cover   : 표지 종류 메모 (화면에는 표시하지 않음)
    - img     : 표지 이미지 파일 (covers 폴더, 가로 300px WebP). GitHub에도 covers 폴더에 같이 올려야 보임
    ===================================================================== */
@@ -227,7 +227,7 @@ const PAPERS = [
   { title: "Decoupling Charge and Discharge Fading for Optimized Battery Design",
     authors: "Sangbin Park, Jangwhan Seok, Wontae Lee, Seongeun Lee, Jae-Uk Kim, Won-Sub Yoon*",
     journal: "Advanced Energy Materials", year: 2026, vol: "", date: "2026-12-15",
-    type: "Article", tags: ["Degradation & thermal stability"],
+    type: "Perspective", tags: ["Degradation & thermal stability"],
     IF: "26.0", top: "2.5", doi: "10.1002/aenm.71968", cover: "",
     img: "" },
   { title: "Molecular Engineering as a Strategy to Unlock Hidden Redox Activity in Perylene-Based Organic Electrode Materials",
@@ -299,7 +299,7 @@ const PAPERS = [
   { title: "Over- and hyper-lithiated oxides as sacrificial cathodes for lithium-ion batteries",
     authors: "Wontae Lee†, Yun Seong Byeon†, Seongeun Lee, Sungho Kong, Min-Sik Park*, Won-Sub Yoon*",
     journal: "Advanced Energy Materials", year: 2025, vol: "15(2), 2304533", date: "2025-01-14",
-    type: "Review", tags: ["Sacrificial cathodes"],
+    type: "Perspective", tags: ["Sacrificial cathodes"],
     IF: "26.0", top: "2.5", doi: "10.1002/aenm.202304533", cover: "Cover",
     img: "covers/2025_adv_energy_mater.webp" },
   { title: "In situ techniques for Li rechargeable battery analysis",
@@ -573,7 +573,7 @@ PAPERS.forEach((p, i) => { p.id = i; p.lead = isLead(p); p.hay = (p.title + " " 
 
 /* 상태: 같은 묶음 안에서는 OR, 묶음끼리는 AND */
 const GROUPS = { ...Object.fromEntries(Object.entries(KEYWORDS).map(([k, v]) => [k, { opts: v, has: (p, o) => p.tags.includes(o) }])),
-  "Paper type": { opts: ["Article", "Review", "News & Views"], has: (p, o) => p.type === o },
+  "Paper type": { opts: ["Article", "Review", "Perspective", "News & Views"], has: (p, o) => p.type === o },
   "Journal": { opts: [...new Set(PAPERS.map(p => p.journal))].map(j => [j, PAPERS.filter(p => p.journal === j).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(x => x[0]), has: (p, o) => p.journal === o, short: 7 },
   "Year": { opts: [...new Set(PAPERS.map(yKey))], has: (p, o) => yKey(p) === o } };
 const sel = Object.fromEntries(Object.keys(GROUPS).map(g => [g, new Set()]));
